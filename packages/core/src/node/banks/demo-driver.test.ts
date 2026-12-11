@@ -19,9 +19,13 @@ async function loggedIn(d = driver()): Promise<ReadAuth> {
 
 describe('DemoDriver (ADR-019)', () => {
   it('is registered only with CTA_DEMO=1', () => {
-    expect(defaultDrivers({}).map((d) => d.slug)).toEqual(['bci']);
-    expect(defaultDrivers({ CTA_DEMO: '0' }).map((d) => d.slug)).toEqual(['bci']);
-    expect(defaultDrivers({ CTA_DEMO: '1' }).map((d) => d.slug)).toEqual(['bci', 'demo']);
+    expect(defaultDrivers({}).map((d) => d.slug)).toEqual(['bci', 'santander']);
+    expect(defaultDrivers({ CTA_DEMO: '0' }).map((d) => d.slug)).toEqual(['bci', 'santander']);
+    expect(defaultDrivers({ CTA_DEMO: '1' }).map((d) => d.slug)).toEqual([
+      'bci',
+      'santander',
+      'demo',
+    ]);
   });
 
   it('logs in through its window and holds a 60-minute grant, like an HTTP-mode bank', async () => {

@@ -19,9 +19,11 @@ export {
 
 import type { BankDriver } from './seams/seams.js';
 import { BciDriver } from './node/banks/bci-driver.js';
+import { SantanderDriver } from './node/banks/santander-driver.js';
 import { DemoDriver } from './node/banks/demo-driver.js';
 
 export { BciDriver } from './node/banks/bci-driver.js';
+export { SantanderDriver } from './node/banks/santander-driver.js';
 export { DemoDriver } from './node/banks/demo-driver.js';
 
 /**
@@ -32,5 +34,6 @@ export { DemoDriver } from './node/banks/demo-driver.js';
 export function defaultDrivers(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): readonly BankDriver[] {
-  return env['CTA_DEMO'] === '1' ? [new BciDriver(), new DemoDriver()] : [new BciDriver()];
+  const real = [new BciDriver(), new SantanderDriver()];
+  return env['CTA_DEMO'] === '1' ? [...real, new DemoDriver()] : real;
 }
