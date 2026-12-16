@@ -140,6 +140,11 @@ The CLI maps `CtaError.exitCode` (ADR-007 "documented exit code"):
   attributions next to a bank's observations ("confirmed by the account holder",
   "the owner's movements"): write what was observed and against what ("confirmed
   against the bank's app"), not who holds the account (GH-43).
+- **Never ask in public who holds an account or whose login it was.** Reviews,
+  issue and PR comments discuss the observation (what, when, with which code and
+  browser), never whether a contributor or the maintainer banks somewhere. A
+  public question forces a personal fact into the record; if account holding
+  must be confirmed, ask privately (owner decision, 2026-12-11).
 
 ## Testing
 
