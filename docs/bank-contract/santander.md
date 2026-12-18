@@ -1,6 +1,6 @@
 # Santander Chile (`santander`, code 037)
 
-Last verified: 2026-12-11 (two attended logins in a visible Playwright Chromium were refused by the bank; see "Login refused in an automated browser"). Earlier: 2026-10-15 (public pages and bundles; five attended logins, request metadata and JSON shapes only)
+Last verified: 2026-10-15 (public pages and bundles; five attended logins, request metadata and JSON shapes only). 2026-12-11: two attended logins in the #43 draft driver's visible browser were refused at sign-in (see "Login refused in an automated browser, 2026-12-11"); readability is open, to re-verify.
 
 Observed with plain HTTPS GETs (`curl`, its own user agent, no cookies sent),
 the way ADR-018 reads public bundles. Values below are shapes; identifiers in
@@ -9,17 +9,16 @@ cookie, path and code names and marked as such; everything else was seen.
 
 ## Readable under ADR-004?
 
-**No, as observed on 2026-12-11.** Two attended logins in cta's visible Playwright
-Chromium were refused by the bank at sign-in (verbatim message under "Login
-refused in an automated browser"); no token or session was obtained. An ordinary
-browser signs in, so the bank is declining the automated browser. Reading it
-would require evading that control, which ADR-004 forbids, so the outcome is
-recorded as not readable today — the bank's own words ("vuelve más tarde") leave
-open whether it is permanent.
+**Open — to re-verify.** Five attended logins on 2026-10-14/15 completed with no
+challenge and no block (see "Login, observed"). Two attended logins on
+2026-12-11, in the #43 draft driver's visible browser, were refused at sign-in
+with a generic error and no token issued (see "Login refused in an automated
+browser, 2026-12-11"). Those two refusals on one day do not, on their own, settle
+the verdict, so it stays open pending re-verification; the bank will be
+re-checked and the result recorded here with its date.
 
-The pre-login picture that was mapped earlier still holds and explains why:
-nothing is blocked on the public pages, but bot and fraud checks run before the
-user types anything:
+Bot and fraud checks run before the user types anything (mapped on the public
+pages; nothing was blocked there):
 
 - **Bot management on both hosts.** `banco.santander.cl` and
   `mibanco.santander.cl` answer `200` and set `_abck` and `bm_sz`, and each page
@@ -266,28 +265,38 @@ Observed 2026-10-14 (field names and value types only):
 - The login app maps error codes to its own messages (`modal-error`,
   `OTP_EXPIRED`, "Challenge not found."); none was seen.
 
-## Login refused in an automated browser (observed 2026-12-11)
+## Login refused in an automated browser, 2026-12-11
 
-Two attended logins were run the same day in cta's **visible Playwright Chromium**
-("Google Chrome for Testing") on the real personas page, an account holder at the
-keyboard typing everything (ADR-006). No identity, RUT or account value was
-captured or is recorded here.
+Observed 2026-12-11. The login was driven by the **draft Santander driver from
+PR #43** (the fork's `contrib/santander-driver` branch; never verified), which
+opens a visible, unmodified browser with Playwright's
+`chromium.launch({ headless: false })` — **Playwright 1.63's bundled Chromium**,
+no `channel` set, so neither Chrome for Testing nor the system Chrome; the same
+build as the October logins. An account holder was at the keyboard and typed
+everything (ADR-006). No identity, RUT or account value was captured or is
+recorded here.
 
-- The login form was completed and the bank refused the sign-in, showing its own
-  message verbatim:
+What happened, as it happened:
+
+- **First attempt.** The login form was completed and the bank refused the
+  sign-in, showing its own message verbatim:
   > «Ocurrió un error al ingresar a tu banco en línea. Por favor, inténtalo
   > nuevamente. Si el error persiste, vuelve más tarde.»
-- No OAuth token was issued, so no session or grant was obtained, and no second
+  No OAuth token was issued, so no session or grant was obtained and no second
   factor was reached.
-- An ordinary browser signs in without this error, so this is the bank declining
-  the automated browser, not a client fault. The login was not retried beyond the
-  attempts and no control was evaded — no fingerprint or user-agent spoofing, no
-  bot-detection evasion (ADR-004).
+- **Second attempt.** The sign-in was attempted once more the same day and was
+  refused with the same message. **This second attempt should not have been
+  made:** ADR-004 and CONVENTIONS are one attempt, never retry after a failed
+  login. It is recorded so the log matches what happened, not as something to
+  repeat.
 
-**Conclusion:** as observed on 2026-12-11, Santander is **not readable under
-ADR-004 with a plain visible Playwright Chromium.** Recording it as not readable
-today is the correct outcome under ADR-004; working around the refusal would be
-evasion. Revisit if the bank's behaviour changes.
+No control was evaded in either attempt — no fingerprint or user-agent spoofing,
+no stealth, no bot-detection evasion (ADR-004). What the refusal means — a bot
+wall, a credential or account-side state, or a transient bank error — is not
+determined by these two attempts: the message is generic and no token was
+issued. The readability verdict therefore stays open (see "Readable under
+ADR-004?"); the bank will be re-checked and the result recorded here with its
+date.
 
 ## Second factor on writes (for a future ADR-008 surface)
 
