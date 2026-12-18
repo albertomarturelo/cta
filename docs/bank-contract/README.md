@@ -2,7 +2,14 @@
 
 One file per bank driver: `<slug>.md`. It is the observed truth the driver is
 built from, and the first thing to update when a bank changes. Everything here
-is **first-hand observed on a live account** (ADR-004), with dates.
+is **first-hand observed** (ADR-004), with dates.
+
+A file a driver is built from is observed **on a live account**. A file may also
+be a **pending contract**: before the attended spike it may hold only public,
+no-session observations (plain HTTPS GETs of public pages, honest client, no
+login), which is stated in its first lines and dated. A pending contract carries
+no account data and gates no driver; it becomes a live-account contract when the
+attended spike runs.
 
 **Do not identify who observed it.** No names, handles or account details: a
 contract doc must not reveal which person banks where.

@@ -13,8 +13,11 @@ ADR-004/009). Slug `bancochile` proposed; code 001.
 Imperva/Incapsula edge and loads hCaptcha on its public surface, so the login app
 and its reads cannot be mapped without the account holder's own visible browser.
 Whether the login completes without evading a control is decided by the attended
-spike; if hCaptcha or the edge challenges the visible browser, the outcome is
-"not readable under ADR-004" with the bank's words.
+spike. A challenge the account holder resolves themselves in the visible browser
+(an hCaptcha they solve, a step they complete) is allowed under ADR-004 — what
+ADR-004 forbids is cta solving the CAPTCHA, or spoofing, stealth or proxies. The
+spike ends as "not readable under ADR-004", with the bank's words, only if the
+bank blocks, or if a challenge would need cta itself to act.
 
 ## Public recon (2026-12-11, no session)
 
@@ -35,9 +38,9 @@ spike; if hCaptcha or the edge challenges the visible browser, the outcome is
 
 ## Login
 
-- Not yet observed (attended spike). Banco de Chile may require a second factor at
-  login itself — record it if so, with its kind — plus the entry URL, flow steps,
-  where credentials are typed, and how success, failure and lock look.
+- Not yet observed (attended spike). Record: entry URL, flow steps, where
+  credentials are typed, second factor at login and its kind, how success,
+  failure and lock look.
 
 ## Session
 

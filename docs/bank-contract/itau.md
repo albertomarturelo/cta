@@ -13,8 +13,11 @@ ADR-004/009).
 Imperva/Incapsula edge that answers `403` to a plain non-browser client, so the
 login app and its reads cannot be mapped without the account holder's own visible
 browser. Whether the login completes without evading a control is decided by the
-attended spike; if a CAPTCHA or bot wall challenges the visible browser, the
-outcome is "not readable under ADR-004" with the bank's words.
+attended spike. A challenge the account holder resolves themselves in the visible
+browser (a CAPTCHA they solve, a step they complete) is allowed under ADR-004 —
+what ADR-004 forbids is cta solving the challenge, or spoofing, stealth or
+proxies. The spike ends as "not readable under ADR-004", with the bank's words,
+only if the bank blocks, or if a challenge would need cta itself to act.
 
 ## Public recon (2026-12-11, no session)
 
