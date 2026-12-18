@@ -220,11 +220,32 @@ secret by name):
 | `x-santander-client-id` | `X_SANTANDER_CLIENT_ID` (32 chars) |
 | `x-schema-id` | `USUARIO_ALT` (5 chars) |
 | `x-b3-spanid` | `X_B3_SPAN_ID` (17 chars, a config constant) |
-| `x-client-code`, `x-organization-code` | string literals in the app's bundle |
+| `x-client-code`, `x-organization-code` | **not** in the config or the reachable Saldos bundle; captured from the page's own `session/v1/parameters` request (re-reviewed 2026-12-11/18, see below) |
 | service URL | `URL_CONSULTA_SALDO_API_GEE` = `https://openbanking.santander.cl/<service>/v1/current-accounts` (the 53-char segment seen on the wire) |
 
 Values are not recorded here; a parser reads them as text at login. Whether
 they equal the page's own headers is checked by equality in the next probe.
+
+### Where the two codes are not (re-reviewed 2026-12-11, re-confirmed 2026-12-18)
+
+Public GETs (no cookie, no session, honest client). Building the driver and this
+review re-checked the public files, correcting the earlier "string literals in
+the app's bundle" line above:
+
+- `properties.js` (`propertiesGlobalCuentas`) uses **unquoted keys and
+  double-quoted values**. Its keys were enumerated in full; it holds
+  `USUARIO_ALT`, `X_SANTANDER_CLIENT_ID`, `X_B3_SPAN_ID`,
+  `URL_CONSULTA_SALDO_API_GEE` and `URL_SESSION_PARAMETERS`, and does **not**
+  hold `x-client-code` or `x-organization-code` (values never recorded).
+- The Saldos app's reachable bundles (`index.html` → `main.<hash>.js`,
+  `remoteEntrySaldos.js`, `common.<hash>.js`, the Saldos-remote chunks in its
+  `.u` map) do **not** contain the two header literals or `getApigeeHeaders`:
+  that code is served by the **host shell** (Module Federation) at a base path
+  the Saldos `remoteEntry` does not pin. cta does not chase it.
+- The two codes therefore come only from the page's own `session/v1/parameters`
+  request on landing (headers `authorization`, `x-client-code`,
+  `x-organization-code`), as "Reads" and the equality probe already record. ADR
+  `santander-read-headers-source` sources them there.
 
 ## Formats
 

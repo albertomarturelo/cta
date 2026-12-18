@@ -60,6 +60,13 @@ export interface ReadGrant {
   /** Accounts as the bank listed them at login, with no RUT sent (ADR-012, ADR-018). */
   readonly cuentas: readonly Cuenta[];
   /**
+   * The read endpoint base a driver built from the login's own public config,
+   * when it is not a fixed constant (Santander's `current-accounts` service,
+   * whose path segment comes from the config; ADR santander-read-headers-source).
+   * Absent for a driver whose read URLs are fixed in its config (BCI).
+   */
+  readonly readBaseUrl?: string;
+  /**
    * The cards app, read in the same login (ADR-017, ADR-018): its own headers and
    * card list, or why it could not be read — a cards failure never fails the login.
    * Absent for a driver without cards.
