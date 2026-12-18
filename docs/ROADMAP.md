@@ -53,6 +53,16 @@ money-moving operations in v1 (ADR-008).
 | ✅ | Spike: Santander reads | Observed 2026-10-14: `balances` and `transactions` (which takes a date range) answer `200` from Node with the allowlisted headers only; no accounts call exists (products come from the token answer); read headers live in the accounts app's plain public config. Shapes in `bank-contract/santander.md` | 004, 014, 015 |
 | 📋 | `santander` driver: login + reads | ADR `santander-reads-over-http` (Accepted 2026-10-15) as amended by ADR `santander-accounts-from-the-login-answer`: login ends on the token call; `access_token` and four product fields from its answer; headers from the public config, as ADR-018 does for BCI; `cuentas`/`saldo`/`movimientos` (with a date range) within the 10-min session | 012, 015, 018, `santander-reads-over-http`, `santander-accounts-from-the-login-answer` |
 
+## Future banks (pending contracts)
+
+Public recon only; no attended spike yet. The contract files are pending
+(`bank-contract/itau.md`, `bank-contract/bancochile.md`).
+
+| Status | Item | Notes | ADR |
+| --- | --- | --- | --- |
+| 💭 | **Spike: Itaú (`itau`, code 039) login + reads** | Public recon 2026-12-11 (no session): site behind an Imperva/Incapsula edge (`403` to a plain client); the login app and its reads need the account holder's own visible browser. See `bank-contract/itau.md` | 004, 006 |
+| 💭 | **Spike: Banco de Chile (`bancochile`, code 001) login + reads** | Public recon 2026-12-11 (no session): Imperva/Incapsula edge and hCaptcha on the public surface; the public CSP names the host topology; the login app and its reads need the account holder's own visible browser. See `bank-contract/bancochile.md` | 004, 006 |
+
 ## Surfaces
 
 | Status | CLI | MCP | Notes |
