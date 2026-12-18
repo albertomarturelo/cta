@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BankBlocked, BankError, NotAuthenticated, NotYetSupported } from '../../errors/errors.js';
 import type { HttpAnswer, HttpClient, ReadGrant } from '../../seams/seams.js';
+import { defaultDrivers } from '../../node.js';
 import { SantanderDriver } from './santander-driver.js';
 
 // Synthetic grant and answers (contract shapes, invented values).
@@ -39,6 +40,19 @@ const ok = (body: unknown): HttpAnswer => ({
 const balance = (available: string, total: string) =>
   ok({ balance: { availableBalance: available, totalBalance: total, currencyCode: 'CLP' } });
 
+describe('SantanderDriver registration (draft, #43)', () => {
+  it('is out of the default registry until the CTA_SANTANDER_DRAFT=1 opt-in', () => {
+    expect(defaultDrivers({}).map((d) => d.slug)).not.toContain('santander');
+    expect(defaultDrivers({ CTA_SANTANDER_DRAFT: '0' }).map((d) => d.slug)).not.toContain(
+      'santander',
+    );
+    expect(defaultDrivers({ CTA_SANTANDER_DRAFT: '1' }).map((d) => d.slug)).toEqual([
+      'bci',
+      'santander',
+    ]);
+  });
+});
+
 describe('SantanderDriver reads', () => {
   it('identifies itself and reads over HTTP (ADR-015)', () => {
     const d = new SantanderDriver();
@@ -55,12 +69,12 @@ describe('SantanderDriver reads', () => {
   it('reads each balance with the grant headers and the account read body', async () => {
     const http = new FakeHttp((_url, body) => {
       const id = (body as { accountId: string }).accountId;
-      return id === '00123456789' ? balance('1085790', '1100790') : balance('50000', '50000');
+      return id === '00123456789' ? balance('950000', '1000000') : balance('50000', '50000');
     });
     const d = new SantanderDriver({ http });
     const out = await d.saldos(auth);
     expect(out.map((s) => [s.cuenta, s.disponible.monto])).toEqual([
-      ['00123456789', 1085790],
+      ['00123456789', 950000],
       ['0099111', 50000],
     ]);
     expect(http.sent[0]?.url).toBe(
@@ -93,11 +107,11 @@ describe('SantanderDriver reads', () => {
         movements: [
           {
             transactionDate: '2026-11-20',
-            movementAmount: '46660-',
-            newBalance: '1100790',
+            movementAmount: '25000-',
+            newBalance: '1000000',
             observation: 'LUZ',
           },
-          { transactionDate: '2026-11-10', movementAmount: '200000', observation: 'SUELDO' },
+          { transactionDate: '2026-11-10', movementAmount: '50000', observation: 'SUELDO' },
         ],
       }),
     );
@@ -211,7 +225,7 @@ describe('SantanderDriver buildGrant (the login past the browser)', () => {
   };
   const propsJs =
     'var propertiesGlobalCuentas = {' +
-    'USUARIO_ALT: "GHOBP",' +
+    'USUARIO_ALT: "SCHEM",' +
     'X_SANTANDER_CLIENT_ID: "synthetic-client-id",' +
     'X_B3_SPAN_ID: "synthetic-span",' +
     'URL_CONSULTA_SALDO_API_GEE: "https://openbanking.santander.cl/svc/v1/current-accounts"' +
@@ -234,7 +248,7 @@ describe('SantanderDriver buildGrant (the login past the browser)', () => {
     expect(g.headers).toEqual({
       authorization: `Bearer ${token}`,
       'x-santander-client-id': 'synthetic-client-id',
-      'x-schema-id': 'GHOBP',
+      'x-schema-id': 'SCHEM',
       'x-b3-spanid': 'synthetic-span',
       'x-client-code': 'CC01',
       'x-organization-code': 'ORG02',

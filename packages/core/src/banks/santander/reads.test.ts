@@ -24,15 +24,15 @@ const cuenta = (over: Partial<Cuenta> = {}): Cuenta => ({
 
 describe('santander/reads parseSaldo', () => {
   const base = {
-    balance: { totalBalance: '1100790', availableBalance: '1085790', currencyCode: 'CLP' },
+    balance: { totalBalance: '1000000', availableBalance: '950000', currencyCode: 'CLP' },
   };
 
   it('reads available and accounting balance in whole pesos', () => {
     expect(parseSaldo(base, cuenta())).toEqual({
       banco: 'santander',
       cuenta: '00123456789',
-      disponible: money('CLP', 1085790),
-      contable: money('CLP', 1100790),
+      disponible: money('CLP', 950000),
+      contable: money('CLP', 1000000),
     });
   });
 
@@ -63,11 +63,11 @@ describe('santander/reads parseMovimientos', () => {
       movements: [
         {
           transactionDate: '2026-11-20',
-          movementAmount: '46660-',
-          newBalance: '1100790',
+          movementAmount: '25000-',
+          newBalance: '1000000',
           observation: ' PAGO LUZ ',
         },
-        { transactionDate: '2026-11-19', movementAmount: '213680', observation: 'ABONO SUELDO' },
+        { transactionDate: '2026-11-19', movementAmount: '50000', observation: 'ABONO SUELDO' },
       ],
     };
     const movs = parseMovimientos(json, cuenta());
@@ -76,11 +76,11 @@ describe('santander/reads parseMovimientos', () => {
       cuenta: '00123456789',
       fecha: '2026-11-20',
       descripcion: 'PAGO LUZ',
-      monto: money('CLP', -46660),
+      monto: money('CLP', -25000),
       tipo: 'cargo',
-      saldo: money('CLP', 1100790),
+      saldo: money('CLP', 1000000),
     });
-    expect(movs[1]).toMatchObject({ monto: money('CLP', 213680), tipo: 'abono' });
+    expect(movs[1]).toMatchObject({ monto: money('CLP', 50000), tipo: 'abono' });
     expect(movs[1]).not.toHaveProperty('saldo');
   });
 
@@ -112,7 +112,7 @@ describe('santander/reads headers and helpers', () => {
   it('assembles exactly the seven allowlisted headers', () => {
     const token = ['h', b64url({ exp: 1 }), 's'].join('.');
     const headers = buildReadHeaders(
-      { clientId: 'CID32', schemaId: 'GHOBP', spanId: 'SPAN17' },
+      { clientId: 'CID32', schemaId: 'SCHEM', spanId: 'SPAN17' },
       { clientCode: 'CC01', organizationCode: 'ORG02' },
       token,
     );

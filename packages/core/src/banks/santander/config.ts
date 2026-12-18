@@ -38,9 +38,10 @@ export const SANTANDER = {
     path: '/party_authentication/session/v1/parameters',
   },
 
-  // observed at this URL on 2026-12-11 (public GET, no cookie, no session): the
-  // accounts app's plain config, `var propertiesGlobalCuentas = { … }` with
-  // unquoted keys and single-quoted values. Holds the read config below.
+  // observed at this URL on 2026-12-11, re-confirmed 2026-12-18 (public GET, no
+  // cookie, no session): the accounts app's plain config,
+  // `var propertiesGlobalCuentas = { … }` with unquoted keys and double-quoted
+  // values. Holds the read config below.
   propertiesUrl:
     'https://mibanco.santander.cl/UI.Web.HB/Private_new/Saldos/assets/web/properties.js',
 

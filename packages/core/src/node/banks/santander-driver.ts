@@ -105,20 +105,22 @@ export class SantanderDriver implements BankDriver {
       const context = await browser.newContext();
       const page = await context.newPage();
       const timeout = this.options.loginTimeoutMs ?? FIVE_MINUTES;
-      // The DSS token endpoint can answer more than once in a normal login (an
-      // earlier non-200 step before the real grant), so the decisive signal is
-      // the FIRST 200 — its answer carries access_token and the products — not
-      // the first response at that path. Listening is armed before the first
-      // load so an answer that beats the landing still counts.
+      // Santander routes client-side with no landing document, so the decisive
+      // signal is the page's own oauth2/token answer. The FIRST answer at that
+      // path decides: a 200 carries access_token and the products; any non-200
+      // is the bank declining the grant, surfaced at once and never waited past
+      // — accepting a later 200 would accept a retype in the same window, which
+      // ADR-004/CONVENTIONS forbid ("never retry a login"). Listening is armed
+      // before the first load so an answer that beats the landing still counts.
       let resolveToken!: (r: Response) => void;
-      const token200 = new Promise<Response>((res) => {
+      const tokenAnswer = new Promise<Response>((res) => {
         resolveToken = res;
       });
-      let lastTokenFail: number | undefined;
+      let tokenSeen = false;
       context.on('response', (r: Response) => {
-        if (!isTokenCall(r.request().method(), r.url())) return;
-        if (r.status() === 200) resolveToken(r);
-        else lastTokenFail = r.status();
+        if (tokenSeen || !isTokenCall(r.request().method(), r.url())) return;
+        tokenSeen = true;
+        resolveToken(r);
       });
       const sessionReq = context.waitForEvent('request', {
         predicate: (r: Request) => isSessionParamsCall(r.url()),
@@ -133,21 +135,21 @@ export class SantanderDriver implements BankDriver {
       await page.bringToFront().catch(() => undefined);
 
       const settled = await Promise.race([
-        token200.then((r) => ({ kind: 'token' as const, r })),
+        tokenAnswer.then((r) => ({ kind: 'token' as const, r })),
         closed.then(() => ({ kind: 'closed' as const })),
         timedOut.then(() => ({ kind: 'timeout' as const })),
       ]);
       if (settled.kind !== 'token') {
-        // No 200 token arrived. If the endpoint refused the grant, surface that
-        // (a 403 is the bank declining, not a user cancel); else the user closed
-        // the window or ran out of time. One attempt, never retried (ADR-004).
-        if (lastTokenFail !== undefined) {
-          const msg = `El banco respondió ${lastTokenFail} al entregar el token.`;
-          throw lastTokenFail === 403
-            ? new BankBlocked(this.slug, msg)
-            : new BankError(this.slug, msg);
-        }
+        // No token call answered: the user closed the window or ran out of time.
         throw new LoginCancelled(this.slug, settled.kind === 'timeout' ? 'timeout' : 'closed');
+      }
+      // The first token answer decides. A non-200 is the bank declining the
+      // grant: fail now with its status, one attempt only (ADR-004) — never wait
+      // for a later 200, which would accept a retry in the same window.
+      const status = settled.r.status();
+      if (status !== 200) {
+        const msg = `El banco respondió ${status} al entregar el token.`;
+        throw status === 403 ? new BankBlocked(this.slug, msg) : new BankError(this.slug, msg);
       }
       const tokenJson = await settled.r.json().catch(() => undefined);
 
@@ -162,7 +164,9 @@ export class SantanderDriver implements BankDriver {
           'Iniciaste sesión, pero el banco no entregó los datos de lectura; pudo cambiar su inicio.',
         );
       }
-      const h = req.headers();
+      // allHeaders() is the complete set; headers() can omit some — the two read
+      // codes must be read from the full set.
+      const h = await req.allHeaders();
       return {
         tokenJson,
         codes: {

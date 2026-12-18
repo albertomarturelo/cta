@@ -27,13 +27,20 @@ export { SantanderDriver } from './node/banks/santander-driver.js';
 export { DemoDriver } from './node/banks/demo-driver.js';
 
 /**
- * The drivers a real run uses, in registry order (append-only). The fictitious
- * `demo` bank joins only when the process sees `CTA_DEMO=1` (ADR-019); a holder
- * inherits it from the surface that spawns it.
+ * The drivers a real run uses, in registry order (append-only). Santander is a
+ * draft driver, never verified against the bank (#43): it joins only behind the
+ * explicit `CTA_SANTANDER_DRAFT=1` opt-in, never the default registry, until its
+ * evidence gate (an attended login that issues a token) is met — so a
+ * never-verified driver never ships in the package nor answers `cta login
+ * --banco santander` unasked. The fictitious `demo` bank joins only when the
+ * process sees `CTA_DEMO=1` (ADR-019). A holder inherits both from the surface
+ * that spawns it.
  */
 export function defaultDrivers(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): readonly BankDriver[] {
-  const real = [new BciDriver(), new SantanderDriver()];
-  return env['CTA_DEMO'] === '1' ? [...real, new DemoDriver()] : real;
+  const drivers: BankDriver[] = [new BciDriver()];
+  if (env['CTA_SANTANDER_DRAFT'] === '1') drivers.push(new SantanderDriver());
+  if (env['CTA_DEMO'] === '1') drivers.push(new DemoDriver());
+  return drivers;
 }

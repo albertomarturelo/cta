@@ -4,9 +4,9 @@ import { unexpected } from './reads.js';
 /**
  * Pure reading of the accounts app's plain public config
  * (`Saldos/assets/web/properties.js`, ADR-018, ADR santander-read-headers-source):
- * `var propertiesGlobalCuentas = { KEY: 'value', … }`, unquoted keys and
- * single-quoted values (observed 2026-12-11; double quotes are accepted too).
- * cta takes four values by key;
+ * `var propertiesGlobalCuentas = { KEY: "value", … }`, unquoted keys and
+ * double-quoted values (observed 2026-12-11, re-confirmed 2026-12-18; single
+ * quotes are accepted too). cta takes four values by key;
  * a missing or malformed key fails the login naming it, never a guess. No value
  * is recorded in the repo: this parses the file fetched fresh at login.
  */
